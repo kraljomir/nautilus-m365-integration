@@ -84,3 +84,42 @@ MIT (see LICENSE).
 ## Acknowledgments
 
 Developed by Dragan Kraljevski ([@kraljomir](https://github.com/kraljomir)) in collaboration with ChatGPT by OpenAI. The project grew from a practical Ubuntu desktop integration problem through iterative coding, troubleshooting and real-world validation. Shared with the open-source community in the hope that others will find it useful.
+
+## Screenshots
+
+Real-world demonstration on Ubuntu 26.04.1 LTS with GNOME,
+personal OneDrive and Microsoft Edge.
+
+### OneDrive and Nautilus integration
+
+The same Microsoft 365 documents are accessible through
+OneDrive Online and the GNOME Files file manager.
+
+![OneDrive Online](screenshots/01-onedrive.png)
+
+![Nautilus integration](screenshots/02-nautilus.png)
+
+### Microsoft Word Online
+
+Double-click a DOCX file in Nautilus to open the original
+OneDrive document in a dedicated Edge app-style window.
+
+![Microsoft Word Online on Ubuntu](screenshots/03-word.png)
+
+### Microsoft PowerPoint Online
+
+Open and edit PowerPoint presentations directly from Nautilus.
+
+![Microsoft PowerPoint Online on Ubuntu](screenshots/04-powerpoint.png)
+
+### Microsoft Excel Online
+
+Open Excel workbooks without launching a conventional
+browser window or uploading another copy of the file.
+
+![Microsoft Excel Online on Ubuntu](screenshots/05-excel.png)
+
+All three applications use the existing Microsoft account
+session in Edge. Changes are saved to the original OneDrive
+documents.
+
