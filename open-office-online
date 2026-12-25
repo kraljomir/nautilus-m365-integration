@@ -1,0 +1,62 @@
+#!/usr/bin/python3
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import uuid
+from urllib.parse import urlencode, quote
+
+
+def document_url(item_id, name):
+    match = re.fullmatch(r'([0-9a-f]{16})([0-9a-f]{16})!s([0-9a-f]{32})', item_id, re.I)
+    if not match or match[1].lower() != match[2].lower():
+        raise ValueError('Unsupported OneDrive item ID format.')
+    if os.path.splitext(name)[1].lower() not in ('.docx', '.xlsx', '.pptx'):
+        raise ValueError('Unsupported Office file type.')
+    query = urlencode({'sourcedoc': '{' + str(uuid.UUID(match[3])).upper() + '}',
+                       'file': name, 'action': 'default', 'mobileredirect': 'true'}, quote_via=quote)
+    return f'https://onedrive.live.com/personal/{match[1].lower()}/_layouts/15/Doc.aspx?{query}'
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Open personal OneDrive Office files in Edge app mode.')
+    parser.add_argument('file')
+    parser.add_argument('--print-url', action='store_true')
+    args = parser.parse_args()
+    try:
+        import gi
+        gi.require_version('Gio', '2.0')
+        from gi.repository import Gio
+        file = Gio.File.new_for_commandline_arg(args.file)
+        try:
+            info = file.query_info('id::file,standard::name,id::filesystem', Gio.FileQueryInfoFlags.NONE, None)
+        except Exception as exc:
+            raise ValueError('Cannot access the selected file. Check that it exists and OneDrive is mounted.') from exc
+        fs = info.get_attribute_string('id::filesystem') or ''
+        if not (file.get_uri().startswith('onedrive://') or fs.startswith('onedrive:')):
+            raise ValueError('This file is not in a GNOME OneDrive mount. Copy it to OneDrive first.')
+        url = document_url(info.get_attribute_string('id::file') or '', info.get_name())
+        if args.print_url:
+            print(url)
+            return 0
+        config = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'nautilus-m365', 'edge-profile')
+        profile = open(config).read().strip() if os.path.isfile(config) else 'Default'
+        edge = shutil.which('microsoft-edge') or shutil.which('microsoft-edge-stable')
+        if not edge:
+            raise ValueError('Microsoft Edge is not installed.')
+        # Browser diagnostics can contain private URLs; do not persist them.
+        subprocess.Popen([edge, '--profile-directory=' + profile, '--app=' + url],
+                         start_new_session=True, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL)
+        return 0
+    except Exception as exc:
+        message = str(exc)
+        print(message, file=sys.stderr)
+        if shutil.which('zenity') and not args.print_url:
+            subprocess.run(['zenity', '--error', '--text=' + message, '--no-markup'], check=False)
+        return 1
+
+if __name__ == '__main__':
+    sys.exit(main())
