@@ -1,5 +1,7 @@
 # Nautilus Microsoft 365 Integration
 
+[![Tests](https://github.com/kraljomir/nautilus-m365-integration/actions/workflows/tests.yml/badge.svg)](https://github.com/kraljomir/nautilus-m365-integration/actions/workflows/tests.yml) ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+
 Open personal OneDrive Word, Excel and PowerPoint documents directly from GNOME Files (Nautilus), in Microsoft Edge app-style windows. No separate upload, Graph application registration, background service or root privileges required for installation.
 
 ## Status
